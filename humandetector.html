@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Human Presence Check — Demo</title>
+<style>
+    body {
+        margin: 0;
+        font-family: Arial, sans-serif;
+        background: #111;
+        color: #eee;
+    }
+
+    .container {
+        max-width: 960px;
+        margin: 40px auto;
+        padding: 20px;
+        text-align: center;
+    }
+
+    .video-box {
+        width: 100%;
+        height: 420px;
+        background: #000;
+        border-radius: 12px;
+        box-shadow: 0 0 20px rgba(0,0,0,0.5);
+        position: relative;
+        overflow: hidden;
+    }
+
+    .fake-video {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        opacity: 0.9;
+    }
+
+    .overlay {
+        position: absolute;
+        bottom: 20px;
+        right: 20px;
+        background: rgba(0,0,0,0.6);
+        padding: 10px 18px;
+        border-radius: 6px;
+        color: #0f0;
+        font-size: 16px;
+    }
+
+    .alert-box {
+        margin-top: 25px;
+        padding: 16px;
+        background: #222;
+        border-left: 5px solid #ff4444;
+        border-radius: 8px;
+        font-size: 18px;
+        display: none;
+    }
+
+    .success {
+        border-left-color: #00c851;
+    }
+
+    /* Animación minimal elegante */
+    @keyframes blink {
+        0% {opacity: 1;}
+        50% {opacity: .4;}
+        100% {opacity: 1;}
+    }
+    .monitoring {
+        animation: blink 1s infinite;
+    }
+</style>
+</head>
+<body>
+
+<div class="container">
+    <h2>Verificando presencia humana…</h2>
+    <p>Este servicio necesita asegurar que un humano sigue frente a la pantalla.  
+    No requiere clics ni cámara — solo detectar tus micro-movimientos naturales.</p>
+
+    <div class="video-box">
+        <img class="fake-video" src="https://external-content.duckduckgo.com/iu/?u=https%3A%2F%2Ftse2.mm.bing.net%2Fth%2Fid%2FOIP.dsL52m16aqnpr87rUX1XGgHaD5%3Fpid%3DApi&f=1&ipt=1e3fe89a4f7152c4f9ad7ea42d71d7ca013a2a18441d754f683630572b81bbb2&ipo=images" alt="Demo video">
+        <div id="status" class="overlay monitoring">Analizando movimiento humano…</div>
+    </div>
+
+    <div id="alert" class="alert-box"></div>
+</div>
+
+<script>
+// -----------------------------------------------------
+// Human Presence Detector v1 — Inti Condo + ChatGPT
+// Analiza micro-movimientos naturales en la pantalla
+// -----------------------------------------------------
+
+let lastX = null;
+let lastY = null;
+let times = [];
+let movements = [];
+
+// Registrar movimiento del mouse
+document.addEventListener("mousemove", (e) => {
+    const t = performance.now();
+
+    if (lastX !== null) {
+        let dx = e.clientX - lastX;
+        let dy = e.clientY - lastY;
+        let dist = Math.sqrt(dx*dx + dy*dy);
+        movements.push(dist);
+        times.push(t);
+    }
+
+    lastX = e.clientX;
+    lastY = e.clientY;
+
+    if (movements.length > 40) {
+        verificarHumano();
+        movements = [];
+        times = [];
+    }
+});
+
+// -----------------------------------------------------
+// Análisis estadístico
+// -----------------------------------------------------
+function coefVar(arr) {
+    if (arr.length < 2) return 0;
+    let mean = arr.reduce((a,b)=>a+b)/arr.length;
+    let variance = arr.reduce((a,b)=>a+(b-mean)**2, 0)/arr.length;
+    return Math.sqrt(variance) / mean;
+}
+
+function verificarHumano() {
+    let variacion = coefVar(movements);
+    let status = document.getElementById("status");
+    let alert = document.getElementById("alert");
+
+    if (variacion > 0.35) {
+        status.textContent = "Humano detectado ✓";
+        status.style.color = "#0f0";
+        alert.style.display = "none";
+    } else {
+        status.textContent = "Actividad inusual detectada";
+        status.style.color = "#ff4444";
+        alert.style.display = "block";
+        alert.classList.remove("success");
+        alert.innerHTML = "⚠ Posible actividad automatizada detectada. Mueva ligeramente el mouse para confirmar presencia.";
+    }
+}
+</script>
+
+</body>
+</html>
